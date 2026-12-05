@@ -2,7 +2,7 @@
 ## Title: 案卷 |cff7fff7fAnJuan|r
 ## Notes: 在任务日志中借用 Dialogue UI 的大界面阅读任务。L 打开任务列表，点选任务后点「阅读」。/anjuan 阅读当前选中任务
 ## Author: liuyang
-## Version: 0.4.1
+## Version: 0.4.2
 ## SavedVariables: AnJuanDB
 
 AnJuan.lua

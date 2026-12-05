@@ -471,6 +471,30 @@ local function StartReading(questID)
 
 	HookAcceptButton();
 	EnsureSessionWatcher();
+
+	-- 预热物品缓存：聊天链接（shift+点击）必须用原生 GetItemInfo 链接才能正常发送，
+	-- 等缓存填好后代理自然返回原生格式
+	C_Timer.After(0.3, function()
+		if not (session.active and session.qid) then
+			return;
+		end
+		local qid = session.qid;
+		local numRewards = GetNumQuestLogRewards and GetNumQuestLogRewards(qid) or 0;
+		for i = 1, numRewards do
+			local itemID = select(6, GetQuestLogRewardInfo(i, qid));
+			if itemID and itemID > 0 then
+				GetItemInfo(itemID);
+			end
+		end
+		local numChoices = GetNumQuestLogChoices and GetNumQuestLogChoices(qid) or 0;
+		for i = 1, numChoices do
+			local itemID = select(6, GetQuestLogChoiceInfo(i, qid));
+			if itemID and itemID > 0 then
+				GetItemInfo(itemID);
+			end
+		end
+	end);
+
 	if DUIQuestFrame.AcceptButton then
 		DUIQuestFrame.AcceptButton:Disable();
 		DUIQuestFrame.AcceptButton:Hide();
@@ -730,6 +754,15 @@ local function RunDiagnostics()
 		local ok4, td2 = pcall(AnJuan_Debug_TIQuestItem_Orig, "reward", 1);
 		print(("原版 GetQuestItem(\"reward\",1): ok=%s type=%s lines=%s"):format(
 			tostring(ok4), tostring(type(td2)), tostring(td2 and td2.lines and #td2.lines)));
+	end
+
+	-- 链接代理实际返回值：shift+点击插入聊天框的就是这个字符串
+	if session.active then
+		local okL, linkText = pcall(_G.GetQuestItemLink, "choice", 1);
+		print(("链接代理 GetQuestItemLink(\"choice\",1): ok=%s len=%s 内容=%s"):format(
+			tostring(okL), tostring(linkText and #linkText), tostring(linkText)));
+	else
+		print("链接代理探测需在阅读状态下执行（先点「阅读」再 /anjuan test）");
 	end
 end
 
